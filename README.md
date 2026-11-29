@@ -20,6 +20,75 @@
 
 選定の理由と、比較して選ばなかった技術は [docs/tech-stack.md](docs/tech-stack.md) にまとめています。
 
+## ER図
+
+```mermaid
+erDiagram
+    user |o--o| customers : "お客様"
+    user ||--o| staffs : "スタッフ"
+    staffs ||--o{ staff_holidays : "休み"
+    customers ||--o{ reservations : "予約"
+    menus ||--o{ reservations : "予約"
+    staffs ||--o{ reservations : "予約"
+
+    user {
+        text id PK
+        text name
+        text email
+        text role "customer または staff"
+    }
+    customers {
+        integer id PK
+        text name
+        text tel
+        text user_id FK,UK "会員の場合だけ"
+    }
+    staffs {
+        integer id PK
+        text name
+        text user_id FK,UK
+        boolean is_active
+    }
+    staff_holidays {
+        integer id PK
+        integer staff_id FK
+        date date
+    }
+    menus {
+        integer id PK
+        text name
+        integer duration_minutes "30分単位"
+        integer price
+        boolean is_active
+    }
+    reservations {
+        integer id PK
+        integer customer_id FK
+        integer menu_id FK
+        integer staff_id FK
+        timestamptz started_at
+        timestamptz ended_at "予約時点の値"
+        integer price "予約時点の値"
+        timestamptz canceled_at "空ならキャンセルされていない"
+    }
+    business_hours {
+        integer id PK
+        integer day_of_week UK "0=日曜〜6=土曜"
+        boolean is_open
+        time started_at
+        time ended_at
+    }
+    closures {
+        integer id PK
+        date date UK
+    }
+```
+
+- user は認証ライブラリ（Better Auth）が管理するテーブルで、お客様とスタッフの両方のアカウントが入ります
+- 電話・来店のお客様は、アカウントを持たない customers として登録します。そのため、予約は常に customers を参照します
+- 予約の終了日時と料金は、予約した時点の値を保存します。メニューを後から変更しても、すでに入っている予約は変わりません
+- `created_at` と `updated_at` は省略しています。制約とインデックスを含む詳細は [docs/db-design.md](docs/db-design.md) にまとめています
+
 ## このアプリで見せたいスキル
 
 - 認証・権限（お客様とスタッフで、見られる画面とできる操作を分ける）
@@ -35,6 +104,7 @@
 予約システムで最も重要な品質と考え、要件の段階から防ぐ仕組みを組み込んでいます。
 
 - 予約を確定するときに、サーバー側でその枠がまだ空いているかを再確認する（確認画面を見ている間に、他の人が同じ枠を予約する場合に備える）
+- アプリのチェックをすり抜けた場合に備えて、PostgreSQL の排他制約で「同じスタッフの、時間が重なる予約」を DB が保存しないようにする（2人が同時に確定ボタンを押した場合も防げる）
 - 電話や来店で受けた予約も、管理画面から同じシステムに登録する
 - 指名なしの予約は、確定と同時にスタッフを自動で割り当てる（担当が未定の予約が重なることを防ぐ）
 
@@ -56,4 +126,4 @@
 
 ## ステータス
 
-🚧 DB設計中（要件定義・技術選定は完了）
+🚧 環境構築中（要件定義・技術選定・DB設計は完了）

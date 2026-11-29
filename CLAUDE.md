@@ -34,8 +34,8 @@
 
 - [x] 題材決定
 - [x] ① 要件定義・MVPの範囲決め → [docs/requirements.md](docs/requirements.md)
-- [ ] ② 技術選定 ← 現在ここ
-- [ ] ③ DB設計（ER図）
+- [x] ② 技術選定 → [docs/tech-stack.md](docs/tech-stack.md)（React / Hono / PostgreSQL / Drizzle / Better Auth / Vercel ＋ Neon）
+- [ ] ③ DB設計（ER図） ← 現在ここ
 - [ ] ④ 環境構築
 - [ ] ⑤ 認証
 - [ ] ⑥ 管理画面：メニュー・営業時間

@@ -7,6 +7,19 @@
 - **お客様向け画面**: 空き枠を確認して予約・キャンセルできる
 - **店舗向け管理画面**: 予約一覧・メニュー・営業時間・スタッフを管理できる
 
+## 技術スタック
+
+| 層 | 技術 |
+|---|---|
+| フロントエンド | React ＋ TypeScript（Vite） |
+| API | Hono ＋ Zod |
+| DB | PostgreSQL（本番は Neon） |
+| ORM | Drizzle |
+| 認証 | Better Auth（セッション方式） |
+| デプロイ | Vercel |
+
+選定の理由と、比較して選ばなかった技術は [docs/tech-stack.md](docs/tech-stack.md) にまとめています。
+
 ## このアプリで見せたいスキル
 
 - 認証・権限（お客様とスタッフで、見られる画面とできる操作を分ける）
@@ -43,4 +56,4 @@
 
 ## ステータス
 
-🚧 技術選定中（要件定義は完了 → [docs/requirements.md](docs/requirements.md)）
+🚧 DB設計中（要件定義・技術選定は完了）

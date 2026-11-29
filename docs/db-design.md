@@ -1,12 +1,80 @@
-# DB設計（作成中）
+# DB設計
 
 ## 進め方
 
 1. テーブルの洗い出し ← 済み
 2. 各テーブルのカラムと型 ← 済み
-3. テーブル同士の関係（リレーション）
-4. 制約とインデックス（排他制約を含む）
-5. ER図にまとめる（Mermaid）
+3. テーブル同士の関係（リレーション） ← 済み
+4. 制約とインデックス（排他制約を含む） ← 済み
+5. ER図にまとめる（Mermaid） ← 済み
+
+## ER図
+
+`created_at` と `updated_at` はすべてのテーブルにあるため省略している。user は Better Auth が作るテーブルのうち、主なカラムと追加する role だけを書いている。
+
+```mermaid
+erDiagram
+    user |o--o| customers : "お客様"
+    user ||--o| staffs : "スタッフ"
+    staffs ||--o{ staff_holidays : "休み"
+    customers ||--o{ reservations : "予約"
+    menus ||--o{ reservations : "予約"
+    staffs ||--o{ reservations : "予約"
+
+    user {
+        text id PK
+        text name
+        text email
+        text role "customer または staff（追加）"
+    }
+    customers {
+        integer id PK
+        text name
+        text tel
+        text user_id FK,UK "会員の場合だけ"
+    }
+    staffs {
+        integer id PK
+        text name
+        text user_id FK,UK
+        boolean is_active
+    }
+    staff_holidays {
+        integer id PK
+        integer staff_id FK
+        date date
+    }
+    menus {
+        integer id PK
+        text name
+        integer duration_minutes "30分単位"
+        integer price
+        boolean is_active
+    }
+    reservations {
+        integer id PK
+        integer customer_id FK
+        integer menu_id FK
+        integer staff_id FK
+        timestamptz started_at
+        timestamptz ended_at "予約時点の値"
+        integer price "予約時点の値"
+        timestamptz canceled_at "空ならキャンセルされていない"
+    }
+    business_hours {
+        integer id PK
+        integer day_of_week UK "0=日曜〜6=土曜"
+        boolean is_open
+        time started_at
+        time ended_at
+    }
+    closures {
+        integer id PK
+        date date UK
+    }
+```
+
+`business_hours` と `closures` は、どのテーブルとも線でつながらない（空き枠の計算で読み込まれるだけ）。
 
 ## テーブル一覧
 
@@ -110,6 +178,22 @@
 | id | integer | 必須 | 主キー |
 | date | date | 必須 | 臨時休業日 |
 
+## リレーション
+
+| 親 | 子 | 種類 | 子から見て親は必須か | 理由 |
+|---|---|---|---|---|
+| user | customers | 1対1 | 任意 | 1つのアカウントにお客様は1人。電話・来店のお客様はアカウントを持たない |
+| user | staffs | 1対1 | 必須 | 1つのアカウントにスタッフは1人 |
+| staffs | staff_holidays | 1対多 | 必須 | 1人のスタッフに休みは複数 |
+| customers | reservations | 1対多 | 必須 | 1人のお客様に予約は複数 |
+| menus | reservations | 1対多 | 必須 | 1つのメニューに予約は複数 |
+| staffs | reservations | 1対多 | 必須 | 1人のスタッフに予約は複数 |
+
+- 1対1は、子の `user_id` にユニーク制約をつけて保証する
+- user にはお客様とスタッフの両方のアカウントが入るため、user から見た customers と staffs は「0件か1件」になる
+- 件数は親の側から見て決める（子の側から見ると、外部キーはいつも「親は1件」になるため）
+- 「何件あるか」と「親が必ずいるか（必須か任意か）」は別の軸として考える
+
 ## 判断の理由（ユーザーの回答）
 
 | 論点 | 決定 | 理由 | 選ばなかった案 |
@@ -128,15 +212,62 @@
 | 定休日の表し方 | `is_open` を必須にし、開店・閉店の時刻は任意にする | まず `is_open` を見れば営業日かどうかが分かる | — |
 | staffs の user_id | 必須 | スタッフは全員ログインする（スタッフの権限は全員同じ） | 任意：ログインしないスタッフがいる場合だが、MVPでは想定しない |
 | 営業時間の変更 | 変更したらすぐ反映する | MVPでは十分 | 適用開始日（`effective_from`）を持つ案：「10日後から変わる」に対応できるが、後回し |
+| 時間の範囲の書き方 | `'[)'`（終了を含まない） | 連続した予約（10:00〜11:00 と 11:00〜12:00）が、11:00 で重ならない | `'[]'`：11:00 が両方に含まれ、重なっているとみなされる |
+| reservations のインデックス | `customer_id` と `started_at` に追加する | 予約履歴と予約一覧の検索が速くなる | — |
 
-## ステップ4（制約とインデックス）で扱う候補
+## 制約
 
-- reservations の排他制約：同じスタッフの、キャンセルされていない予約どうしの時間が重ならない
-- reservations：`ended_at` は `started_at` より後
-- business_hours：`is_open` が true なら、開店・閉店の時刻は必須
-- 重複の禁止（ユニーク制約）：customers の `user_id`、staffs の `user_id`、staff_holidays の（`staff_id`、`date`）の組み合わせ、business_hours の `day_of_week`、closures の `date`
+### 排他制約（ダブルブッキングの防止）
+
+同じスタッフの、キャンセルされていない予約どうしの時間が重なる行は保存できない。
+
+```sql
+-- 「=」と「範囲の重なり」を同じ制約の中で使うための拡張機能
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+ALTER TABLE reservations
+  ADD CONSTRAINT reservations_no_overlap
+  EXCLUDE USING gist (
+    staff_id WITH =,
+    tstzrange(started_at, ended_at, '[)') WITH &&
+  ) WHERE (canceled_at IS NULL);
+```
+
+- `'[)'` は「開始は含み、終了は含まない」範囲。10:00〜11:00 と 11:00〜12:00 は 11:00 で重ならないので、連続した予約を入れられる
+- Drizzle のテーブル定義では書けないため、マイグレーションに SQL を手で追加する
+
+### チェック制約
+
+| テーブル | 条件 |
+|---|---|
+| reservations | `ended_at` は `started_at` より後 |
+| business_hours | `is_open` が true なら、`started_at` と `ended_at` は必須 |
+
+### ユニーク制約（重複の禁止）
+
+| テーブル | カラム | 理由 |
+|---|---|---|
+| customers | `user_id` | user とは1対1（空の行は何件あってもよい） |
+| staffs | `user_id` | user とは1対1 |
+| staff_holidays | （`staff_id`、`date`） | 同じスタッフの同じ日の休みを2回登録しない |
+| business_hours | `day_of_week` | 1つの曜日に1行 |
+| closures | `date` | 同じ日の臨時休業を2回登録しない |
+
+## インデックス
+
+| テーブル | カラム | 使う画面 |
+|---|---|---|
+| reservations | （`staff_id`、時間の範囲）※排他制約で自動的に作られる | 予約の日時選択、店舗の予約登録（空き枠の計算） |
+| reservations | `customer_id` | マイページの予約履歴 |
+| reservations | `started_at` | 店舗の予約一覧 |
+
+- PostgreSQL は、外部キーにインデックスを自動では作らない（MySQL は自動で作る）
+- ユニーク制約をつけたカラムには、インデックスが自動で作られる
+- 排他制約のインデックスは `staff_id` が先頭なので、スタッフを指定しない検索（予約一覧）には効きにくい。また、キャンセルされていない予約しか含まない
 
 ## 後の工程での注意点
 
 - user の role で「お客様かスタッフか」を判断し、お客様がスタッフ用の画面や API を使えないようにする（⑤ 認証）
 - 予約一覧やメニューの選択肢では、`is_active` が false のメニューとスタッフを表示しない（⑥ 管理画面、⑦ 予約機能）
+- 空き枠の検索では、排他制約と同じ書き方（`tstzrange(started_at, ended_at, '[)') && ...` と `canceled_at IS NULL`）で条件を書く。別の書き方をするとインデックスが使われない（⑦ 予約機能）
+- 排他制約に違反したときの PostgreSQL のエラーを受け取り、お客様に「この枠は埋まりました」と表示する（⑦ 予約機能）

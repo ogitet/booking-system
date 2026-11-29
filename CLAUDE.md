@@ -38,6 +38,8 @@
 - [x] ② 技術選定 → [docs/tech-stack.md](docs/tech-stack.md)（React / Hono / PostgreSQL / Drizzle / Better Auth / Vercel ＋ Neon）
 - [x] ③ DB設計（ER図） → [docs/db-design.md](docs/db-design.md)
 - [ ] ④ 環境構築 ← 現在ここ
+  - 済み：モノレポ（apps/web、apps/api）、pnpm、Docker Desktop に決定
+  - 次：ユーザーが pnpm と Docker Desktop をインストール → Docker で PostgreSQL → ひな形の作成と疎通の確認
 - [ ] ⑤ 認証
 - [ ] ⑥ 管理画面：メニュー・営業時間
 - [ ] ⑦ 予約機能：空き枠計算・予約登録

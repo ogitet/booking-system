@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { sql } from 'drizzle-orm'
 import { auth } from './auth'
 import { db } from './db'
+import { meRoute } from './routes/me'
 
 // すべての API を /api の下に置く（本番ではフロントエンドと同じドメインで動かすため）
 export const app = new Hono()
@@ -17,6 +18,7 @@ export const app = new Hono()
       return c.json({ status: 'error', db: 'unreachable' }, 503)
     }
   })
+  .route('/me', meRoute)
 
 // フロントエンドが API の型を使うための型（Hono の RPC）
 export type AppType = typeof app

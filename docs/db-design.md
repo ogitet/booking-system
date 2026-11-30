@@ -241,7 +241,10 @@ ALTER TABLE reservations
 | テーブル | 条件 |
 |---|---|
 | reservations | `ended_at` は `started_at` より後 |
-| business_hours | `is_open` が true なら、`started_at` と `ended_at` は必須 |
+| business_hours | `is_open` が true なら、`started_at` と `ended_at` は必須で、`ended_at` は `started_at` より後 |
+| business_hours | `day_of_week` は 0〜6 |
+| menus | `duration_minutes` は 0 より大きく、30 の倍数（業務ルール：所要時間は30分単位） |
+| menus | `price` は 0 以上 |
 
 ### ユニーク制約（重複の禁止）
 
@@ -264,6 +267,13 @@ ALTER TABLE reservations
 - PostgreSQL は、外部キーにインデックスを自動では作らない（MySQL は自動で作る）
 - ユニーク制約をつけたカラムには、インデックスが自動で作られる
 - 排他制約のインデックスは `staff_id` が先頭なので、スタッフを指定しない検索（予約一覧）には効きにくい。また、キャンセルされていない予約しか含まない
+
+## 実装
+
+- テーブルの定義：[apps/api/src/schema.ts](../apps/api/src/schema.ts)
+- マイグレーション：[apps/api/drizzle/](../apps/api/drizzle/)（`0001_reservations_no_overlap.sql` は排他制約を手で書いたもの）
+- customers と staffs の `user_id` から user への外部キーは、⑤ 認証で Better Auth のテーブルを作ってから追加する
+- DB の構造は `pnpm --filter @booking/api db:generate` でマイグレーションを作り、`db:migrate` で適用して変える。`drizzle-kit push` は使わない（手で書いた排他制約が消される恐れがあるため）
 
 ## 後の工程での注意点
 

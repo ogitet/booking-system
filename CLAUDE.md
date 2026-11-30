@@ -40,7 +40,11 @@
 - [x] ④ 環境構築（モノレポ・pnpm・Docker の PostgreSQL 18・Hono と React のひな形・Hono の RPC・Drizzle のテーブルとマイグレーション）
   - メモ：ローカルの DB ドライバーは pg（node-postgres）。本番の Neon でも pg を使うか、Neon 専用のドライバーにするかは ⑨ デプロイで決める
   - コマンド：`pnpm dev`（API と画面）、`pnpm db:up` / `db:down`、`pnpm typecheck`、`pnpm --filter @booking/api db:generate` / `db:migrate`
-- [ ] ⑤ 認証 ← 現在ここ（最初に customers と staffs の user_id から user への外部キーを追加する）
+- [ ] ⑤ 認証 ← 現在ここ
+  - 5-1 済み：Better Auth の導入、認証のテーブル（auth-schema.ts は getAuthTables() に合わせて手書き）、user への外部キー、/api/auth/* の設定。会員登録・ログイン・ログアウト・role の書き換え防止・他サイトからのリクエストの拒否を確認済み
+  - 5-2 次：会員登録のときに customers（名前・電話番号）を作る
+  - 5-3 権限のチェックと最初のスタッフ、5-4 画面（ルーティング・会員登録とログイン）、5-5 パスワードの再設定
+  - 注意：Better Auth の CLI（pnpm dlx auth@latest）は実行が許可されなかった。テストで curl のヘッダーを渡すときは zsh の配列を使う。自分で起動したプロセスはポート番号で特定して止める
 - [ ] ⑥ 管理画面：メニュー・営業時間
 - [ ] ⑦ 予約機能：空き枠計算・予約登録
 - [ ] ⑧ テスト

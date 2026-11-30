@@ -37,10 +37,10 @@
 - [x] ① 要件定義・MVPの範囲決め → [docs/requirements.md](docs/requirements.md)
 - [x] ② 技術選定 → [docs/tech-stack.md](docs/tech-stack.md)（React / Hono / PostgreSQL / Drizzle / Better Auth / Vercel ＋ Neon）
 - [x] ③ DB設計（ER図） → [docs/db-design.md](docs/db-design.md)
-- [ ] ④ 環境構築 ← 現在ここ
-  - 済み：モノレポ（apps/web、apps/api）、pnpm、Docker Desktop に決定。Docker で PostgreSQL 18 を起動。Hono の API のひな形と `GET /api/health`（DB 接続の確認）。React（Vite）のひな形と、Hono の RPC で画面から API を呼ぶところまで（Vite のプロキシで /api を転送）
-  - 次：Drizzle のテーブル定義とマイグレーション（db-design.md のテーブルを作る）  - メモ：ローカルの DB ドライバーは pg（node-postgres）。本番の Neon でも pg を使うか、Neon 専用のドライバーにするかは ⑨ デプロイで決める
-- [ ] ⑤ 認証
+- [x] ④ 環境構築（モノレポ・pnpm・Docker の PostgreSQL 18・Hono と React のひな形・Hono の RPC・Drizzle のテーブルとマイグレーション）
+  - メモ：ローカルの DB ドライバーは pg（node-postgres）。本番の Neon でも pg を使うか、Neon 専用のドライバーにするかは ⑨ デプロイで決める
+  - コマンド：`pnpm dev`（API と画面）、`pnpm db:up` / `db:down`、`pnpm typecheck`、`pnpm --filter @booking/api db:generate` / `db:migrate`
+- [ ] ⑤ 認証 ← 現在ここ（最初に customers と staffs の user_id から user への外部キーを追加する）
 - [ ] ⑥ 管理画面：メニュー・営業時間
 - [ ] ⑦ 予約機能：空き枠計算・予約登録
 - [ ] ⑧ テスト

@@ -1,4 +1,5 @@
 // ログインしているユーザー自身の情報を扱う API（/api/me/...）
+import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { db } from '../db'
@@ -34,4 +35,18 @@ export const meRoute = new Hono<AuthEnv>()
     }
     // 201：新しく作った
     return c.json(created, 201)
+  })
+
+  // GET /api/me/customer：自分の customers（お客様の情報）を取得する
+  .get('/customer', requireAuth('customer'), async (c) => {
+    const user = c.var.user
+
+    const [customer] = await db.select().from(customers).where(eq(customers.userId, user.id))
+
+    if (!customer) {
+      // 404：まだ作られていない
+      return c.json({ message: 'お客様の情報が登録されていません' }, 404)
+    }
+    // 200：取得できた
+    return c.json(customer)
   })

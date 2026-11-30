@@ -12,6 +12,10 @@ import {
   timestamp,
   unique,
 } from 'drizzle-orm/pg-core'
+import { user } from './auth-schema'
+
+// Better Auth のテーブルもここから使えるようにする（drizzle-kit と Better Auth はこのファイルを読む）
+export * from './auth-schema'
 
 // すべてのテーブルに入れる作成日時と更新日時
 const timestamps = {
@@ -29,16 +33,20 @@ export const customers = pgTable('customers', {
   id: id(),
   name: text('name').notNull(),
   tel: text('tel').notNull(),
-  // 会員の場合だけ入る。user への外部キーは ⑤ 認証で Better Auth のテーブルを作ってから追加する
-  userId: text('user_id').unique(),
+  // 会員の場合だけ入る。電話・来店のお客様は空
+  userId: text('user_id')
+    .unique()
+    .references(() => user.id),
   ...timestamps,
 })
 
 export const staffs = pgTable('staffs', {
   id: id(),
   name: text('name').notNull(),
-  // user への外部キーは ⑤ 認証で追加する
-  userId: text('user_id').notNull().unique(),
+  userId: text('user_id')
+    .notNull()
+    .unique()
+    .references(() => user.id),
   isActive: boolean('is_active').notNull().default(true),
   ...timestamps,
 })

@@ -48,5 +48,5 @@ export const meRoute = new Hono<AuthEnv>()
       return c.json({ message: 'お客様の情報が登録されていません' }, 404)
     }
     // 200：取得できた
-    return c.json(customer)
+    return c.json(customer, 200)
   })

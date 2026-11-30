@@ -38,8 +38,9 @@
 - [x] ② 技術選定 → [docs/tech-stack.md](docs/tech-stack.md)（React / Hono / PostgreSQL / Drizzle / Better Auth / Vercel ＋ Neon）
 - [x] ③ DB設計（ER図） → [docs/db-design.md](docs/db-design.md)
 - [ ] ④ 環境構築 ← 現在ここ
-  - 済み：モノレポ（apps/web、apps/api）、pnpm、Docker Desktop に決定。Docker で PostgreSQL 18 を起動。Hono の API のひな形と `GET /api/health`（DB 接続の確認）
-  - 次：React（Vite）のひな形を作り、フロントから API を呼ぶ（Vite のプロキシで /api を転送）
+  - 済み：モノレポ（apps/web、apps/api）、pnpm、Docker Desktop に決定。Docker で PostgreSQL 18 を起動。Hono の API のひな形と `GET /api/health`（DB 接続の確認）。React（Vite）のひな形と、Hono の RPC で画面から API を呼ぶところまで（Vite のプロキシで /api を転送）
+  - 次：Drizzle のテーブル定義とマイグレーション（db-design.md のテーブルを作る）
+  - 未対応：apps/web に Vite のテンプレートの不要なファイル（App.css、assets/、public/icons.svg、README.md）が残っている。削除するかユーザーに確認中
   - メモ：ローカルの DB ドライバーは pg（node-postgres）。本番の Neon でも pg を使うか、Neon 専用のドライバーにするかは ⑨ デプロイで決める
 - [ ] ⑤ 認証
 - [ ] ⑥ 管理画面：メニュー・営業時間

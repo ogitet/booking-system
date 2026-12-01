@@ -4,7 +4,7 @@
 
 | 層 | 技術 |
 |---|---|
-| フロントエンド | React ＋ TypeScript（Vite）、React Router、TanStack Query |
+| フロントエンド | React ＋ TypeScript（Vite）、React Router、TanStack Query、Tailwind CSS ＋ shadcn/ui |
 | API | Hono ＋ Zod |
 | DB | PostgreSQL（本番は Neon） |
 | ORM | Drizzle |
@@ -35,6 +35,7 @@
 | パッケージマネージャー | pnpm | 目にすることが増えていて、まだ使ったことがないので経験しておきたい | npm：すでに慣れている |
 | ルーティング | React Router | 案件での採用が多く、学習がほとんどいらないので、学ぶ時間をバックエンドに使える | TanStack Router：URL に型がつくのは魅力で学んでみたいが、今回はバックエンドに学習の時間を使いたい |
 | API のデータの取得と管理 | TanStack Query | 読み込み中・エラーの状態、キャッシュ、更新の後の再取得などが、useEffect より圧倒的に扱いやすい。使ったことがないので経験しておきたい | useEffect ＋ useState：上記を自分で書く必要があり、バグを生みやすい |
+| スタイリング | Tailwind CSS ＋ shadcn/ui | 使ったことがあり、見た目を整える時間をバックエンドに使える | Tailwind CSS のみ、CSS Modules：見た目を整えるのに時間がかかる |
 | ローカルの Docker | Docker Desktop | 現場ではほぼ Docker Desktop が使われている | OrbStack：軽くて速いが、現場で使われることは少ない |
 
 ## 後の工程での注意点

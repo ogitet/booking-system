@@ -1,20 +1,11 @@
 // ログインしているユーザー自身の情報を扱う API（/api/me/...）
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { z } from 'zod'
 import { db } from '../db'
 import { validate } from '../lib/validator'
 import { requireAuth, type AuthEnv } from '../middleware/auth'
 import { customers } from '../schema'
-
-const createCustomerSchema = z.object({
-  tel: z
-    .string({ error: '電話番号を入力してください' })
-    // ハイフンや空白を取り除いてから、数字だけの形で保存する
-    .transform((value) => value.replace(/[-\s]/g, ''))
-    // 日本の電話番号：0 から始まる10桁か11桁
-    .pipe(z.string().regex(/^0\d{9,10}$/, '電話番号の形式が正しくありません')),
-})
+import { createCustomerSchema } from '../schemas/customer'
 
 export const meRoute = new Hono<AuthEnv>()
   // 会員登録の2段階目：自分の customers（お客様の情報）を作る

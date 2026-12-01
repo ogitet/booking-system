@@ -78,6 +78,11 @@ export function LoginPage() {
             autoComplete="current-password"
             error={fieldErrors.password}
           />
+          <div className="text-right text-sm">
+            <Link to="/forgot-password" className="text-muted-foreground underline underline-offset-4">
+              パスワードを忘れた方
+            </Link>
+          </div>
 
           {mutation.error && (
             <p role="alert" className="text-sm text-destructive">

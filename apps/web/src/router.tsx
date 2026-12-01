@@ -2,8 +2,10 @@ import { createBrowserRouter } from 'react-router'
 import { RequireStaff } from '@/components/require-staff'
 import { RootLayout } from '@/components/root-layout'
 import { AdminHomePage } from '@/pages/admin/home'
+import { ForgotPasswordPage } from '@/pages/forgot-password'
 import { HomePage } from '@/pages/home'
 import { LoginPage } from '@/pages/login'
+import { ResetPasswordPage } from '@/pages/reset-password'
 import { SignUpPage } from '@/pages/sign-up'
 
 // 画面の一覧（docs/requirements.md の「画面一覧」に対応する）
@@ -15,6 +17,8 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/sign-up', element: <SignUpPage /> },
       { path: '/login', element: <LoginPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
       {
         // スタッフだけが見られる画面
         element: <RequireStaff />,

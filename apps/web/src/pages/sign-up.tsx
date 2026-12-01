@@ -44,11 +44,16 @@ export function SignUpPage() {
   const [searchParams] = useSearchParams()
   const redirect = getSafeRedirect(searchParams)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const { refetch: refetchSession } = authClient.useSession()
 
   const mutation = useMutation({
     mutationFn: signUp,
-    // 会員登録した人は必ずお客様なので、元の画面に戻る
-    onSuccess: () => navigate(redirect),
+    onSuccess: async () => {
+      // セッションの取り直しが終わるのを待ってから移る（login.tsx と同じ理由）
+      await refetchSession()
+      // 会員登録した人は必ずお客様なので、元の画面に戻る
+      navigate(redirect)
+    },
   })
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {

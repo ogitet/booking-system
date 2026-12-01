@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
 import { z } from 'zod'
 import { telSchema } from '@booking/api/schemas/customer'
 import { api } from '@/lib/api'
 import { authClient } from '@/lib/auth-client'
+import { getSafeRedirect } from '@/lib/redirect'
+import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 
 // 入力のルール。電話番号は API と同じルール（telSchema）を使う
 const signUpSchema = z.object({
@@ -18,8 +18,7 @@ const signUpSchema = z.object({
   tel: telSchema,
 })
 type SignUpInput = z.output<typeof signUpSchema>
-type FieldName = keyof SignUpInput
-type FieldErrors = Partial<Record<FieldName, string>>
+type FieldErrors = Partial<Record<keyof SignUpInput, string>>
 
 // Better Auth のエラーコードを、お客様向けのメッセージに置き換える
 function toMessage(code: string | undefined) {
@@ -42,11 +41,14 @@ async function signUp({ name, email, password, tel }: SignUpInput) {
 
 export function SignUpPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const redirect = getSafeRedirect(searchParams)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
 
   const mutation = useMutation({
     mutationFn: signUp,
-    onSuccess: () => navigate('/'),
+    // 会員登録した人は必ずお客様なので、元の画面に戻る
+    onSuccess: () => navigate(redirect),
   })
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -58,7 +60,7 @@ export function SignUpPage() {
     if (!result.success) {
       const errors: FieldErrors = {}
       for (const issue of result.error.issues) {
-        const field = issue.path[0] as FieldName
+        const field = issue.path[0] as keyof SignUpInput
         errors[field] ??= issue.message
       }
       setFieldErrors(errors)
@@ -76,16 +78,16 @@ export function SignUpPage() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <Field name="name" label="お名前" autoComplete="name" error={fieldErrors.name} />
-          <Field name="email" label="メールアドレス" type="email" autoComplete="email" error={fieldErrors.email} />
-          <Field
+          <FormField name="name" label="お名前" autoComplete="name" error={fieldErrors.name} />
+          <FormField name="email" label="メールアドレス" type="email" autoComplete="email" error={fieldErrors.email} />
+          <FormField
             name="password"
             label="パスワード（8文字以上）"
             type="password"
             autoComplete="new-password"
             error={fieldErrors.password}
           />
-          <Field
+          <FormField
             name="tel"
             label="電話番号"
             type="tel"
@@ -106,34 +108,13 @@ export function SignUpPage() {
           </Button>
         </form>
       </CardContent>
+      <CardFooter className="justify-center text-sm">
+        すでに会員の方は
+        {/* 戻る先（redirect）を引き継いでログインの画面へ */}
+        <Link to={`/login?${searchParams}`} className="ml-1 underline underline-offset-4">
+          ログイン
+        </Link>
+      </CardFooter>
     </Card>
-  )
-}
-
-type FieldProps = React.ComponentProps<typeof Input> & {
-  name: FieldName
-  label: string
-  error?: string
-}
-
-// ラベル・入力欄・エラーメッセージの組み合わせ
-function Field({ name, label, error, ...inputProps }: FieldProps) {
-  const errorId = `${name}-error`
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Input
-        id={name}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        {...inputProps}
-      />
-      {error && (
-        <p id={errorId} className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
   )
 }

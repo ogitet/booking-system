@@ -1,4 +1,5 @@
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useNavigate } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { authClient } from '@/lib/auth-client'
 import { Button, buttonVariants } from '@/components/ui/button'
 
@@ -6,6 +7,15 @@ import { Button, buttonVariants } from '@/components/ui/button'
 export function RootLayout() {
   // ログイン中のユーザー。ログインしていなければ null
   const { data: session, isPending } = authClient.useSession()
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+
+  async function handleSignOut() {
+    await authClient.signOut()
+    // 前のユーザーのデータ（予約履歴など）がキャッシュに残らないように、すべて消す
+    queryClient.clear()
+    navigate('/')
+  }
 
   return (
     <div className="min-h-svh">
@@ -19,15 +29,25 @@ export function RootLayout() {
             <nav className="flex items-center gap-2">
               {session ? (
                 <>
+                  {session.user.role === 'staff' && (
+                    <Link to="/admin" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                      管理画面
+                    </Link>
+                  )}
                   <span className="text-sm text-muted-foreground">{session.user.name} さん</span>
-                  <Button variant="ghost" size="sm" onClick={() => authClient.signOut()}>
+                  <Button variant="ghost" size="sm" onClick={handleSignOut}>
                     ログアウト
                   </Button>
                 </>
               ) : (
-                <Link to="/sign-up" className={buttonVariants({ size: 'sm' })}>
-                  会員登録
-                </Link>
+                <>
+                  <Link to="/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                    ログイン
+                  </Link>
+                  <Link to="/sign-up" className={buttonVariants({ size: 'sm' })}>
+                    会員登録
+                  </Link>
+                </>
               )}
             </nav>
           )}

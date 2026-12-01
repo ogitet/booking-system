@@ -11,7 +11,7 @@
 
 | 層 | 技術 |
 |---|---|
-| フロントエンド | React ＋ TypeScript（Vite） |
+| フロントエンド | React ＋ TypeScript（Vite）、React Router、TanStack Query |
 | API | Hono ＋ Zod |
 | DB | PostgreSQL（本番は Neon） |
 | ORM | Drizzle |

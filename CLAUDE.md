@@ -46,7 +46,10 @@
   - 入力ルールの共有：apps/api/src/schemas/ に置き、exports の `./schemas/*` で画面から読み込む（このフォルダでは DB などサーバー専用のコードを import しない）
   - ⑧ テストで自動テストにする候補：getSafeRedirect（オープンリダイレクト対策。"/\evil.example" などのすり抜けを含む）、requireAuth の 401/403、createStaff の補償処理、排他制約
   - 注意：ネットから取得して実行する CLI（pnpm dlx ...）は Claude からは実行できないので、ユーザーに頼む。テストで curl のヘッダーを渡すときは zsh の配列を使う。自分で起動したプロセスはポート番号で特定して止める。ログイン直後に画面を移るときは、useSession の refetch を await してから移る
-- [ ] ⑥ 管理画面：メニュー・営業時間 ← 現在ここ
+- [ ] ⑥ 管理画面：メニュー・営業時間 ← 現在ここ → API の一覧は [docs/api-design.md](docs/api-design.md)
+  - 6-1 済み：メニュー管理の API（/api/admin/menus。/api/admin の入り口で requireAuth('staff')）、お客様向けの /api/menus（提供中だけ）
+  - 6-2 次：メニュー管理の画面（useQuery と invalidateQueries）
+  - 6-3 営業時間・定休日・臨時休業、6-4 スタッフ管理と休み、6-5 管理画面のレイアウト
 - [ ] ⑦ 予約機能：空き枠計算・予約登録
 - [ ] ⑧ テスト
 - [ ] ⑨ デプロイ

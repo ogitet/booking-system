@@ -61,44 +61,57 @@ export function AdminMenusPage() {
         <Button onClick={() => setDialog({ open: true, menu: null })}>メニューを追加</Button>
       </div>
 
-      {isPending ? (
-        <p className="text-muted-foreground">読み込んでいます…</p>
-      ) : error ? (
-        <p role="alert" className="text-destructive">
-          {error.message}
-        </p>
-      ) : menus.length === 0 ? (
-        <p className="text-muted-foreground">メニューはまだありません。「メニューを追加」から登録してください。</p>
+      {menus === undefined ? (
+        // データがない：読み込み中か、エラーか
+        isPending ? (
+          <p className="text-muted-foreground">読み込んでいます…</p>
+        ) : (
+          <p role="alert" className="text-destructive">
+            {error?.message}
+          </p>
+        )
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>メニュー名</TableHead>
-              <TableHead>所要時間</TableHead>
-              <TableHead className="text-right">料金</TableHead>
-              <TableHead>状態</TableHead>
-              <TableHead className="text-right">操作</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {menus.map((menu) => (
-              <TableRow key={menu.id} className={menu.isActive ? undefined : 'text-muted-foreground'}>
-                <TableCell>{menu.name}</TableCell>
-                <TableCell>{menu.durationMinutes}分</TableCell>
-                <TableCell className="text-right">{yen.format(menu.price)}</TableCell>
-                <TableCell>
-                  <Badge variant={menu.isActive ? 'default' : 'outline'}>{menu.isActive ? '提供中' : '提供停止中'}</Badge>
-                </TableCell>
-                <TableCell className="space-x-2 text-right">
-                  <Button variant="outline" size="sm" onClick={() => setDialog({ open: true, menu })}>
-                    編集
-                  </Button>
-                  <ToggleActiveButton menu={menu} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        // データがある：注意の文（error があるときだけ）→ 空の案内 か 表
+        <>
+          {error && (
+            <p role="alert" className="mb-2 text-destructive">
+              最新の状態を読み込めませんでした。時間をおいてもう一度お試しください。
+            </p>
+          )}
+          {menus.length === 0 ? (
+            <p className="text-muted-foreground">メニューはまだありません。「メニューを追加」から登録してください。</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>メニュー名</TableHead>
+                  <TableHead>所要時間</TableHead>
+                  <TableHead className="text-right">料金</TableHead>
+                  <TableHead>状態</TableHead>
+                  <TableHead className="text-right">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {menus.map((menu) => (
+                  <TableRow key={menu.id} className={menu.isActive ? undefined : 'text-muted-foreground'}>
+                    <TableCell>{menu.name}</TableCell>
+                    <TableCell>{menu.durationMinutes}分</TableCell>
+                    <TableCell className="text-right">{yen.format(menu.price)}</TableCell>
+                    <TableCell>
+                      <Badge variant={menu.isActive ? 'default' : 'outline'}>{menu.isActive ? '提供中' : '提供停止中'}</Badge>
+                    </TableCell>
+                    <TableCell className="space-x-2 text-right">
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ open: true, menu })}>
+                        編集
+                      </Button>
+                      <ToggleActiveButton menu={menu} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </>
       )}
 
       <Dialog open={dialog.open} onOpenChange={(open) => setDialog((prev) => ({ ...prev, open }))}>

@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import { RequireStaff } from '@/components/require-staff'
 import { RootLayout } from '@/components/root-layout'
 import { AdminHomePage } from '@/pages/admin/home'
+import { AdminMenusPage } from '@/pages/admin/menus'
 import { ForgotPasswordPage } from '@/pages/forgot-password'
 import { HomePage } from '@/pages/home'
 import { LoginPage } from '@/pages/login'
@@ -22,7 +23,10 @@ export const router = createBrowserRouter([
       {
         // スタッフだけが見られる画面
         element: <RequireStaff />,
-        children: [{ path: '/admin', element: <AdminHomePage /> }],
+        children: [
+          { path: '/admin', element: <AdminHomePage /> },
+          { path: '/admin/menus', element: <AdminMenusPage /> },
+        ],
       },
     ],
   },

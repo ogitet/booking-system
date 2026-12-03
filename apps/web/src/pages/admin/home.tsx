@@ -1,9 +1,16 @@
-// 管理画面の入り口（仮）。⑥ で予約一覧などに置き換える
+import { Link } from 'react-router'
+import { buttonVariants } from '@/components/ui/button'
+
+// 管理画面の入り口（仮）。6-5 で管理画面のレイアウト（メニューなど）に置き換える
 export function AdminHomePage() {
   return (
-    <section className="space-y-2">
+    <section className="space-y-4">
       <h1 className="font-heading text-2xl font-semibold">管理画面</h1>
-      <p className="text-muted-foreground">予約一覧やメニューの管理は、⑥ でここに作ります。</p>
+      <nav className="flex flex-wrap gap-2">
+        <Link to="/admin/menus" className={buttonVariants({ variant: 'outline' })}>
+          メニュー管理
+        </Link>
+      </nav>
     </section>
   )
 }

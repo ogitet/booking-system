@@ -49,7 +49,7 @@
 - [ ] ⑥ 管理画面：メニュー・営業時間 ← 現在ここ → API の一覧は [docs/api-design.md](docs/api-design.md)
   - 6-1 済み：メニュー管理の API（/api/admin/menus。/api/admin の入り口で requireAuth('staff')）、お客様向けの /api/menus（提供中だけ）
   - 6-2 済み：メニュー管理の画面（/admin/menus。useQuery と invalidateQueries、追加・編集はダイアログ）。API の失敗は readErrorMessage、通信の失敗は lib/api.ts の fetch で日本語のエラーにする。オフラインでも一時停止せずにすぐ失敗させる（QueryClient の networkMode: 'always'。Q40）。キャッシュがあるときに読み込み直しに失敗したら、一覧は残して注意を出す（Q41）
-  - 6-3 次：営業時間・定休日・臨時休業
+  - 6-3 進行中：営業時間の API（/api/admin/business-hours。GET で7件、PUT で upsert）と臨時休業の API（/api/admin/closures。DB のエラーは lib/db-error.ts で見分ける）は済み。次は画面
   - 6-4 スタッフ管理と休み、6-5 管理画面のレイアウト
 - [ ] ⑦ 予約機能：空き枠計算・予約登録
 - [ ] ⑧ テスト

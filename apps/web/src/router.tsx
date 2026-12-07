@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { RequireStaff } from '@/components/require-staff'
 import { RootLayout } from '@/components/root-layout'
+import { AdminBusinessHoursPage } from '@/pages/admin/business-hours'
 import { AdminHomePage } from '@/pages/admin/home'
 import { AdminMenusPage } from '@/pages/admin/menus'
 import { ForgotPasswordPage } from '@/pages/forgot-password'
@@ -26,6 +27,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/admin', element: <AdminHomePage /> },
           { path: '/admin/menus', element: <AdminMenusPage /> },
+          { path: '/admin/business-hours', element: <AdminBusinessHoursPage /> },
         ],
       },
     ],

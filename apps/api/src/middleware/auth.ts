@@ -1,5 +1,8 @@
+import { eq } from 'drizzle-orm'
 import { createMiddleware } from 'hono/factory'
 import { auth } from '../auth'
+import { db } from '../db'
+import { staffs } from '../schema'
 
 type Session = typeof auth.$Infer.Session
 
@@ -25,6 +28,13 @@ export const requireAuth = (...roles: Role[]) =>
     if (roles.length > 0 && !roles.includes(result.user.role)) {
       // 403：ログインはしているが、権限がない
       return c.json({ message: 'この操作を行う権限がありません' }, 403)
+    }
+    if (result.user.role === 'staff') {
+      // 退職したスタッフ（is_active = false）は、ログインしたままでも通さない（Q48）
+      const [staff] = await db.select({ isActive: staffs.isActive }).from(staffs).where(eq(staffs.userId, result.user.id))
+      if (!staff?.isActive) {
+        return c.json({ message: 'この操作を行う権限がありません' }, 403)
+      }
     }
     c.set('user', result.user)
     c.set('session', result.session)

@@ -4,6 +4,7 @@ import { requireAuth, type AuthEnv } from '../../middleware/auth'
 import { adminBusinessHoursRoute } from './business-hours'
 import { adminClosuresRoute } from './closures'
 import { adminMenusRoute } from './menus'
+import { adminStaffsRoute } from './staffs'
 
 export const adminRoute = new Hono<AuthEnv>()
   // 入り口でまとめて権限をチェックする。この下の API に個別のチェックを書く必要はない
@@ -11,3 +12,4 @@ export const adminRoute = new Hono<AuthEnv>()
   .route('/menus', adminMenusRoute)
   .route('/business-hours', adminBusinessHoursRoute)
   .route('/closures', adminClosuresRoute)
+  .route('/staffs', adminStaffsRoute)

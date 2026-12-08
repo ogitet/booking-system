@@ -19,11 +19,14 @@ async function login({ email, password }: LoginInput) {
   const { data, error } = await authClient.signIn.email({ email, password })
   if (error) {
     // 「メールアドレスが登録されていない」とは言わない（登録されているかどうかを他人に知られないため）
-    throw new Error(
-      error.code === 'INVALID_EMAIL_OR_PASSWORD'
-        ? 'メールアドレスまたはパスワードが正しくありません'
-        : 'ログインに失敗しました。時間をおいてもう一度お試しください',
-    )
+    if (error.code === 'INVALID_EMAIL_OR_PASSWORD') {
+      throw new Error('メールアドレスまたはパスワードが正しくありません')
+    }
+    // 退職したスタッフ（API の auth.ts でログインを止めている）。パスワードが正しいときだけ返ってくる
+    if (error.code === 'STAFF_INACTIVE') {
+      throw new Error('このアカウントは利用できません。お店の管理者にお問い合わせください')
+    }
+    throw new Error('ログインに失敗しました。時間をおいてもう一度お試しください')
   }
   return data.user
 }

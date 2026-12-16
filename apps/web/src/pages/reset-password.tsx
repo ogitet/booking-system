@@ -33,6 +33,9 @@ export function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
   // メールの URL を開くと、API がトークンを確認してから ?token=...（無効なら ?error=INVALID_TOKEN）をつけてこの画面に移す
   const token = searchParams.get('token')
+  const invited = searchParams.get('invited') === '1'
+  const action = invited ? '設定' : '再設定'
+  const title = `パスワードの${action}`
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const mutation = useMutation({ mutationFn: resetPassword })
 
@@ -57,7 +60,7 @@ export function ResetPasswordPage() {
     return (
       <Card className="mx-auto max-w-md">
         <CardHeader>
-          <CardTitle>パスワードの再設定</CardTitle>
+          <CardTitle>{title}</CardTitle>
         </CardHeader>
         <CardContent>
           <p role="alert" className="text-sm text-destructive">
@@ -76,13 +79,13 @@ export function ResetPasswordPage() {
   return (
     <Card className="mx-auto max-w-md">
       <CardHeader>
-        <CardTitle>パスワードの再設定</CardTitle>
+        <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
         {mutation.isSuccess ? (
           <div className="space-y-4">
             <p role="status" className="text-sm">
-              パスワードを再設定しました。新しいパスワードでログインしてください。
+              パスワードを{action}しました。新しいパスワードでログインしてください。
             </p>
             <Link to="/login" className={buttonVariants({ className: 'w-full' })}>
               ログインの画面へ
@@ -110,7 +113,7 @@ export function ResetPasswordPage() {
               </p>
             )}
             <Button type="submit" className="w-full" disabled={mutation.isPending}>
-              {mutation.isPending ? '再設定しています…' : '再設定する'}
+              {action}{mutation.isPending ? 'しています…' : 'する'}
             </Button>
           </form>
         )}

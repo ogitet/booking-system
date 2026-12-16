@@ -13,6 +13,9 @@ export function AdminHomePage() {
         <Link to="/admin/business-hours" className={buttonVariants({ variant: 'outline' })}>
           営業時間・定休日
         </Link>
+        <Link to="/admin/staffs" className={buttonVariants({ variant: 'outline' })}>
+          スタッフ管理
+        </Link>
       </nav>
     </section>
   )

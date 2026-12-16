@@ -4,6 +4,7 @@ import { RootLayout } from '@/components/root-layout'
 import { AdminBusinessHoursPage } from '@/pages/admin/business-hours'
 import { AdminHomePage } from '@/pages/admin/home'
 import { AdminMenusPage } from '@/pages/admin/menus'
+import { AdminStaffsPage } from '@/pages/admin/staffs'
 import { ForgotPasswordPage } from '@/pages/forgot-password'
 import { HomePage } from '@/pages/home'
 import { LoginPage } from '@/pages/login'
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
           { path: '/admin', element: <AdminHomePage /> },
           { path: '/admin/menus', element: <AdminMenusPage /> },
           { path: '/admin/business-hours', element: <AdminBusinessHoursPage /> },
+          { path: '/admin/staffs', element: <AdminStaffsPage /> },
         ],
       },
     ],

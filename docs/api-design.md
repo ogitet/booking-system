@@ -56,6 +56,9 @@
 | GET | `/api/admin/staffs/:id` | スタッフ1人分 |
 | POST | `/api/admin/staffs` | スタッフを追加し、本人にパスワード設定（招待）のメールを送る。登録済みのメールアドレスは 409 |
 | PATCH | `/api/admin/staffs/:id` | 名前の変更、退職・復帰（`isActive`）。自分自身は退職にできない（400） |
+| GET | `/api/admin/staffs/:id/holidays` | 日本時間の今日以降の休みを日付の早い順に返す。登録がなければ空配列。スタッフが存在しなければ 404 |
+| POST | `/api/admin/staffs/:id/holidays` | 休みを追加する。過去の日付は 400、スタッフが存在しなければ 404、同じスタッフ・日付の重複は 409 |
+| DELETE | `/api/admin/staffs/:id/holidays/:holidayId` | 指定したスタッフの休みを削除する。一致する行がなければ 404、削除できれば 204 |
 
 ## 判断の理由（ユーザーの回答）
 

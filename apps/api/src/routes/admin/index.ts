@@ -4,6 +4,7 @@ import { requireAuth, type AuthEnv } from '../../middleware/auth'
 import { adminBusinessHoursRoute } from './business-hours'
 import { adminClosuresRoute } from './closures'
 import { adminMenusRoute } from './menus'
+import { adminStaffHolidaysRoute } from './staff-holidays'
 import { adminStaffsRoute } from './staffs'
 
 export const adminRoute = new Hono<AuthEnv>()
@@ -13,3 +14,4 @@ export const adminRoute = new Hono<AuthEnv>()
   .route('/business-hours', adminBusinessHoursRoute)
   .route('/closures', adminClosuresRoute)
   .route('/staffs', adminStaffsRoute)
+  .route('/staffs', adminStaffHolidaysRoute)

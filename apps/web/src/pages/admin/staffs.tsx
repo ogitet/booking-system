@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { staffInputSchema } from '@booking/api/schemas/staff'
 import type { z } from 'zod'
 import { api, readErrorMessage } from '@/lib/api'
+import { STAFFS_QUERY_KEY } from '@/lib/staff-query-keys'
 import { FormField } from '@/components/form-field'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
-const STAFFS_QUERY_KEY = ['admin', 'staffs']
 type StaffInput = z.output<typeof staffInputSchema>
 type FieldErrors = Partial<Record<keyof StaffInput, string>>
 
@@ -107,7 +108,11 @@ export function AdminStaffsPage() {
               <TableBody>
                 {staffs.map((staff) => (
                   <TableRow key={staff.id}>
-                    <TableCell>{staff.name}</TableCell>
+                    <TableCell>
+                      <Link to={`/admin/staffs/${staff.id}`} className="font-medium underline underline-offset-4">
+                        {staff.name}
+                      </Link>
+                    </TableCell>
                     <TableCell>{staff.email}</TableCell>
                     <TableCell>
                       <Badge variant={staff.isActive ? 'default' : 'outline'}>{staff.isActive ? '在籍中' : '退職済み'}</Badge>

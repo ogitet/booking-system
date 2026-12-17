@@ -1,8 +1,8 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireStaff } from '@/components/require-staff'
 import { RootLayout } from '@/components/root-layout'
 import { AdminBusinessHoursPage } from '@/pages/admin/business-hours'
-import { AdminHomePage } from '@/pages/admin/home'
+import { AdminLayout } from '@/components/admin-layout'
 import { AdminMenusPage } from '@/pages/admin/menus'
 import { AdminStaffDetailPage } from '@/pages/admin/staff-detail'
 import { AdminStaffsPage } from '@/pages/admin/staffs'
@@ -27,11 +27,17 @@ export const router = createBrowserRouter([
         // スタッフだけが見られる画面
         element: <RequireStaff />,
         children: [
-          { path: '/admin', element: <AdminHomePage /> },
-          { path: '/admin/menus', element: <AdminMenusPage /> },
-          { path: '/admin/business-hours', element: <AdminBusinessHoursPage /> },
-          { path: '/admin/staffs', element: <AdminStaffsPage /> },
-          { path: '/admin/staffs/:id', element: <AdminStaffDetailPage /> },
+          {
+            path: '/admin',
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <Navigate to="menus" replace /> },
+              { path: 'menus', element: <AdminMenusPage /> },
+              { path: 'business-hours', element: <AdminBusinessHoursPage /> },
+              { path: 'staffs', element: <AdminStaffsPage /> },
+              { path: 'staffs/:id', element: <AdminStaffDetailPage /> },
+            ],
+          },
         ],
       },
     ],

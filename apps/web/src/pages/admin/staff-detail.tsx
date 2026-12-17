@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { StaffHolidaysCard } from './staff-holidays-card'
 
 type StaffUpdate = z.output<typeof staffUpdateSchema>
 
@@ -52,6 +53,7 @@ export function AdminStaffDetailPage() {
         <>
           {error && <p role="alert" className="text-destructive">最新のスタッフ情報を読み込めませんでした。</p>}
           <StaffProfile key={staff.id} staff={staff} />
+          <StaffHolidaysCard key={`holidays-${staff.id}`} staffId={canonicalId} />
         </>
       ) : isPending ? (
         <p className="text-muted-foreground">読み込んでいます…</p>

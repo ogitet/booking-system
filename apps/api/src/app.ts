@@ -6,6 +6,7 @@ import { adminRoute } from './routes/admin'
 import { availabilityRoute } from './routes/availability'
 import { meRoute } from './routes/me'
 import { menusRoute } from './routes/menus'
+import { staffsRoute } from './routes/staffs'
 
 // すべての API を /api の下に置く（本番ではフロントエンドと同じドメインで動かすため）
 export const app = new Hono()
@@ -23,6 +24,7 @@ export const app = new Hono()
   })
   .route('/me', meRoute)
   .route('/menus', menusRoute)
+  .route('/staffs', staffsRoute)
   .route('/availability', availabilityRoute)
   .route('/admin', adminRoute)
 

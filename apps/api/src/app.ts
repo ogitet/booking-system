@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm'
 import { auth } from './auth'
 import { db } from './db'
 import { adminRoute } from './routes/admin'
+import { availabilityRoute } from './routes/availability'
 import { meRoute } from './routes/me'
 import { menusRoute } from './routes/menus'
 
@@ -22,6 +23,7 @@ export const app = new Hono()
   })
   .route('/me', meRoute)
   .route('/menus', menusRoute)
+  .route('/availability', availabilityRoute)
   .route('/admin', adminRoute)
 
 // フロントエンドが API の型を使うための型（Hono の RPC）

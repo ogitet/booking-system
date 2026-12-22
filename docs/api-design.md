@@ -41,6 +41,8 @@
 | GET | `/api/menus` | なし | 提供中のメニューの一覧（予約のメニュー選択で使う） |
 | GET | `/api/staffs` | なし | 在籍中のスタッフの `id` と `name` を ID 昇順で返す（予約のスタッフ選択で使う） |
 | GET | `/api/availability` | なし | `menuId` と `startDate`（YYYY-MM-DD）を指定。指名時のみ `staffId` を渡す。日本時間で開始日から7日分（最長で今日の30日先まで）の `{ date, slots }` の配列を返す |
+| GET | `/api/reservations` | お客様 | 自分の予約履歴。キャンセル済みを含め開始日時の降順 |
+| PATCH | `/api/reservations/:id/cancel` | お客様 | 自分の予約を日本時間の前日まで取り消す。更新できなければ409 |
 | POST | `/api/reservations` | お客様 | `menuId`、`date`（YYYY-MM-DD）、`time`（日本時間の HH:mm）、指名時のみ `staffId`。成功時は予約を 201 で返す |
 
 予約確定時はログイン情報からお客様を特定し、メニューの料金と所要時間をDBから取得して空きを再確認する。同じお客様の同一開始時刻への二重登録は 409。指名なしは当日のキャンセルを除く合計施術時間が短い順、同じならID昇順で試す。排他制約で競合したら次の候補に進む。指名時は本人だけを対象とし、予約できる候補がなければ 409 を返す。
@@ -51,6 +53,10 @@
 
 | メソッド | URL | 内容 |
 |---|---|---|
+| GET | `/api/admin/reservations` | date（日本時間）の予約を開始時刻順に表示。氏名、電話番号、取消済みを含む |
+| POST | `/api/admin/reservations` | 予約内容に name と tel を加えて登録。競合時はお客様の登録も取り消す |
+| PATCH | `/api/admin/reservations/:id/cancel` | 開始前なら当日も取り消せる |
+| GET | `/api/admin/availability` | 店舗用。Web予約の30分前の締め切りを適用せず、開始前の空きを表示 |
 | GET | `/api/admin/menus` | メニューの一覧（提供停止中も含む） |
 | POST | `/api/admin/menus` | メニューを追加する |
 | PATCH | `/api/admin/menus/:id` | メニューを編集する。`isActive` で提供の停止・再開もする |

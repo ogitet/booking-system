@@ -124,6 +124,22 @@ erDiagram
 
 空き枠はログインせずに確認できます。ログインを求めるのは、予約を確定する直前です。
 
-## ステータス
+## ローカルでの起動
 
-🚧 管理画面を実装中（要件定義・技術選定・DB設計・環境構築・認証は完了）
+Node.js と pnpm のバージョンは package.json の volta 欄を参照。Docker Desktop を起動し、初回はルートの .env.example を .env にコピーして、開発用のDBと認証設定を用意します。店舗の公開電話番号は apps/web/.env.local の VITE_SALON_PHONE に設定できます。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:up
+pnpm --filter @booking/api db:migrate
+pnpm --filter @booking/api db:seed-staff
+pnpm dev
+```
+
+スタッフ登録は初回のみです。http://localhost:5173 からスタッフでログインし、営業時間とメニューを設定します。お客様の予約は別のブラウザプロファイルで確認できます。
+
+## 検証と公開準備
+
+- `pnpm test` はローカルPostgreSQLにテスト専用スキーマを作り、マイグレーション、認証、同時予約、取消権限などを検証してスキーマを削除します。
+- `pnpm typecheck`、`pnpm --filter @booking/web lint`、`pnpm --filter @booking/web build` で型・静的解析・ビルドを確認します。
+- MVPのローカル検証まで完了しました。公開作業は [公開手順](docs/deployment.md) を参照してください。

@@ -51,6 +51,9 @@ test('ローカルDBで会員予約・競合・電話予約・キャンセルの
   const { db } = await import('../src/db.ts')
   t.after(() => db.$client.end())
   const { app } = await import('../src/app.ts')
+  const { default: handler } = await import('../../../api/index.ts')
+  const health = await handler.fetch(new Request('http://localhost/api/health'))
+  assert.equal(health.status, 200)
   const { createStaff } = await import('../src/services/staff.ts')
   const request = (path, cookie = '', body, method = body ? 'POST' : 'GET') =>
     app.request('/api/' + path, {
@@ -114,4 +117,20 @@ test('ローカルDBで会員予約・競合・電話予約・キャンセルの
   `)
   const row = sameDay.rows[0]
   assert.equal((await cancel('reservations/' + row.id + '/cancel', cookies[row.customer_id - 1])).status, 409)
+})
+
+test('本番用メールを外部通信なしで検証し、送信失敗を呼び出し元に伝える', async t => {
+  const { sendMail } = await import('../src/lib/mail.ts')
+  const original = process.env
+  process.env = { ...original, NODE_ENV: 'production', MAIL_FROM: 'salon@example.com', RESEND_API_KEY: randomUUID() }
+  t.after(() => { process.env = original })
+  const mail = { to: 'customer@example.com', subject: 'ご案内', text: 'テスト' }
+  const mock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.resend.com/emails')
+    assert.deepEqual(JSON.parse(options.body), { ...mail, from: process.env.MAIL_FROM, to: [mail.to] })
+    return new Response('{}')
+  })
+  await sendMail(mail)
+  mock.mock.mockImplementation(async () => new Response(null, { status: 503 }))
+  await assert.rejects(sendMail(mail), /503/)
 })

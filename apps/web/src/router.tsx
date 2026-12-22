@@ -9,6 +9,7 @@ import { AdminStaffsPage } from '@/pages/admin/staffs'
 import { ForgotPasswordPage } from '@/pages/forgot-password'
 import { BookingDatePage, BookingMenusPage, BookingStaffsPage } from '@/pages/booking'
 import { BookingConfirmPage, BookingCompletePage } from '@/pages/booking-confirm'
+import { ReservationsPage } from '@/pages/reservations'
 import { HomePage } from '@/pages/home'
 import { LoginPage } from '@/pages/login'
 import { ResetPasswordPage } from '@/pages/reset-password'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole role="customer" />,
         children: [
+          { path: '/mypage', element: <ReservationsPage /> },
           { path: '/booking/confirm', element: <BookingConfirmPage /> },
           { path: '/booking/complete', element: <BookingCompletePage /> },
         ],
@@ -43,7 +45,8 @@ export const router = createBrowserRouter([
             path: '/admin',
             element: <AdminLayout />,
             children: [
-              { index: true, element: <Navigate to="menus" replace /> },
+              { index: true, element: <Navigate to="reservations" replace /> },
+              { path: 'reservations', element: <ReservationsPage admin /> },
               { path: 'menus', element: <AdminMenusPage /> },
               { path: 'business-hours', element: <AdminBusinessHoursPage /> },
               { path: 'staffs', element: <AdminStaffsPage /> },

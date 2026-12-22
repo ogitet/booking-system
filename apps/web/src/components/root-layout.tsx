@@ -20,7 +20,7 @@ export function RootLayout() {
   return (
     <div className="min-h-svh">
       <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+        <div className="mx-auto flex min-h-14 flex-wrap max-w-3xl items-center justify-between px-4">
           <Link to="/" className="font-heading text-lg font-semibold">
             Salon Booking
           </Link>
@@ -34,7 +34,12 @@ export function RootLayout() {
                       管理画面
                     </Link>
                   )}
-                  <span className="text-sm text-muted-foreground">{session.user.name} さん</span>
+                  {session.user.role === 'customer' && (
+                    <Link to="/mypage" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                      マイページ
+                    </Link>
+                  )}
+                  <span className="max-w-32 truncate text-sm text-muted-foreground">{session.user.name} さん</span>
                   <Button variant="ghost" size="sm" onClick={handleSignOut}>
                     ログアウト
                   </Button>

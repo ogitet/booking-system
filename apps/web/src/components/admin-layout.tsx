@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
 
 const links = [
+  { to: 'reservations', label: '予約一覧' },
   { to: 'menus', label: 'メニュー管理' },
   { to: 'business-hours', label: '営業時間・定休日' },
   { to: 'staffs', label: 'スタッフ管理' },

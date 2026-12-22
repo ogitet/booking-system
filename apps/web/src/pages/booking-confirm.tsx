@@ -88,6 +88,7 @@ export function BookingCompletePage() {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">予約が確定しました</h1>
+      <Link className="mr-4 underline" to="/mypage">予約履歴を見る</Link>
       <Link className="underline" to="/">トップに戻る</Link>
     </section>
   )

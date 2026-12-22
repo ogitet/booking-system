@@ -7,6 +7,7 @@ import { AdminMenusPage } from '@/pages/admin/menus'
 import { AdminStaffDetailPage } from '@/pages/admin/staff-detail'
 import { AdminStaffsPage } from '@/pages/admin/staffs'
 import { ForgotPasswordPage } from '@/pages/forgot-password'
+import { BookingDatePage, BookingMenusPage, BookingStaffsPage } from '@/pages/booking'
 import { HomePage } from '@/pages/home'
 import { LoginPage } from '@/pages/login'
 import { ResetPasswordPage } from '@/pages/reset-password'
@@ -19,6 +20,9 @@ export const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/booking/menus', element: <BookingMenusPage /> },
+      { path: '/booking/staffs', element: <BookingStaffsPage /> },
+      { path: '/booking/date', element: <BookingDatePage /> },
       { path: '/sign-up', element: <SignUpPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },

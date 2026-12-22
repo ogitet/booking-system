@@ -41,7 +41,7 @@ export function LoginPage() {
     mutationFn: login,
     onSuccess: async (user) => {
       // セッションの取り直しが終わるのを待ってから移る。
-      // 待たずに移ると、移った先の画面（RequireStaff など）にはまだ「未ログイン」の古い状態が見えてしまう
+      // 待たずに移ると、移った先の画面（RequireRole など）にはまだ「未ログイン」の古い状態が見えてしまう
       await refetchSession()
       // スタッフは管理画面へ。お客様は元の画面（なければトップ）へ
       navigate(user.role === 'staff' ? '/admin' : getSafeRedirect(searchParams))

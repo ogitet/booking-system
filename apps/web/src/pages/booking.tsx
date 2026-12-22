@@ -1,37 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams, useMatch } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { useMenus, useStaffs, useBookingPath } from '@/lib/booking'
 import { ChevronRight } from 'lucide-react'
 import { todayInTokyo } from '@booking/api/schemas/closure'
 import { api, readErrorMessage } from '@/lib/api'
 
 const choice = 'flex items-center justify-between gap-4 rounded-xl border p-4 hover:bg-muted'
 const heading = 'font-heading text-2xl font-semibold'
-
-export function useBookingPath() {
-  return useMatch('/admin/*') ? '/admin/booking' : '/booking'
-}
-
-export function useMenus() {
-  return useQuery({
-    queryKey: ['menus'],
-    queryFn: async () => {
-      const res = await api.menus.$get()
-      if (!res.ok) throw new Error(await readErrorMessage(res, 'メニューを読み込めませんでした'))
-      return res.json()
-    },
-  })
-}
-
-export function useStaffs() {
-  return useQuery({
-    queryKey: ['staffs'],
-    queryFn: async () => {
-      const res = await api.staffs.$get()
-      if (!res.ok) throw new Error(await readErrorMessage(res, 'スタッフを読み込めませんでした'))
-      return res.json()
-    },
-  })
-}
 
 export function BookingMenusPage() {
   const path = useBookingPath()

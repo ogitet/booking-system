@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { telSchema } from '@booking/api/schemas/customer'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
+import { authClient } from '@/lib/auth-client'
 import { api, readErrorMessage } from '@/lib/api'
-import { useBookingPath, useMenus, useStaffs } from './booking'
+import { useBookingPath, useMenus, useStaffs } from '@/lib/booking'
 
 export function BookingConfirmPage() {
+  const { data: session } = authClient.useSession()
   const path = useBookingPath()
   const admin = path === '/admin/booking'
   const [params] = useSearchParams()
@@ -25,7 +27,7 @@ export function BookingConfirmPage() {
 
   const customer = useQuery({
     enabled: !admin,
-    queryKey: ['me', 'customer'],
+    queryKey: ['me', 'customer', session?.user.id],
     queryFn: async () => {
       const res = await api.me.customer.$get()
       if (res.status === 404) return null
@@ -58,10 +60,10 @@ export function BookingConfirmPage() {
       if (!res.ok) throw new Error(await readErrorMessage(res, '予約できませんでした'))
       return res.json()
     },
-    onSuccess: () => {
+    onSuccess: (reservation) => {
       void cache.invalidateQueries({ queryKey: ['availability'] })
       void cache.invalidateQueries({ queryKey: ['reservations'] })
-      navigate(admin ? `/admin/reservations?date=${date}` : '/booking/complete', { replace: true })
+      navigate(admin ? `/admin/reservations?date=${date}` : '/booking/complete', { replace: true, state: { reservationId: reservation.id } })
     },
   })
 
@@ -97,6 +99,8 @@ export function BookingConfirmPage() {
 }
 
 export function BookingCompletePage() {
+  const location = useLocation()
+  if (!location.state?.reservationId) return <Navigate to="/mypage" replace />
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">予約が確定しました</h1>

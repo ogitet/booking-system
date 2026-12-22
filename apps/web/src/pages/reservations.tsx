@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { todayInTokyo } from '@booking/api/schemas/closure'
+import { authClient } from '@/lib/auth-client'
 import { api, readErrorMessage } from '@/lib/api'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,12 +25,13 @@ async function loadReservations(date?: string) {
 }
 
 export function ReservationsPage({ admin = false }: { admin?: boolean }) {
+  const { data: session } = authClient.useSession()
   const [params, setParams] = useSearchParams()
   const today = todayInTokyo()
   const date = z.iso.date().safeParse(params.get('date')).data ?? today
   const cache = useQueryClient()
   const list = useQuery({
-    queryKey: ['reservations', admin ? date : 'me'],
+    queryKey: ['reservations', session?.user.id, admin ? date : 'me'],
     queryFn: () => loadReservations(admin ? date : undefined),
     refetchInterval: 60_000,
   })
@@ -71,7 +73,7 @@ export function ReservationsPage({ admin = false }: { admin?: boolean }) {
             {row.tel && <p>{row.name} 様　<a className="underline" href={`tel:${row.tel}`}>{row.tel}</a></p>}
             <p>{row.menu} · {row.price.toLocaleString('ja-JP')}円　担当 {row.staff}</p>
             {row.canceledAt ? <p className="text-muted-foreground">キャンセル済み</p> :
-              start.getTime() > Date.now() && (
+              start.getTime() > list.dataUpdatedAt && (
                 admin || day > today ? (
                   <Button variant="outline" disabled={cancel.isPending} onClick={() => {
                     if (window.confirm(`${label} の「${row.menu}」をキャンセルしますか？`)) cancel.mutate(row.id)

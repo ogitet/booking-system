@@ -23,6 +23,7 @@ export async function getWebSchedule(
   dates: string[],
   menuId: number,
   staffId?: number,
+  channel: 'web' | 'shop' = 'web',
 ) {
   const startDate = dates[0]
   const endDate = dates[dates.length - 1]
@@ -75,7 +76,7 @@ export async function getWebSchedule(
     for (const schedule of schedules) {
       if (schedule.holidays.has(date)) continue
       const starts = getAvailableWebStarts({
-        opensAt, closesAt, now, durationMinutes: menu.durationMinutes,
+        opensAt, closesAt, now, channel, durationMinutes: menu.durationMinutes,
         reservations: schedule.reservations,
       })
       candidates.push({ ...schedule, starts })

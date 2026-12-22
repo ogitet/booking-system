@@ -1,20 +1,12 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { z } from 'zod'
+import { book, inputSchema } from '../services/book'
 import { db } from '../db'
 import { validate } from '../lib/validator'
 import { requireAuth, type AuthEnv } from '../middleware/auth'
 import { customers, reservations } from '../schema'
 import { cancelReservation, customerHistory, reservationParam } from '../services/reservation-list'
-import { bookingDates, getWebSchedule } from '../services/web-schedule'
-
-const id = z.int().positive().max(2147483647)
-const inputSchema = z.object({
-  menuId: id,
-  staffId: id.optional(),
-  date: z.iso.date(),
-  time: z.iso.time({ precision: -1 }),
-})
+import { bookingDates } from '../services/web-schedule'
 
 export const reservationsRoute = new Hono<AuthEnv>()
   .get('/', requireAuth('customer'), async (c) => {
@@ -30,7 +22,7 @@ export const reservationsRoute = new Hono<AuthEnv>()
     requireAuth('customer'),
     validate('json', inputSchema),
     async (c) => {
-      const { menuId, staffId, date, time } = c.req.valid('json')
+      const { date, time } = c.req.valid('json')
       if (!bookingDates(date).length) {
         return c.json({ message: '予約日は今日から30日先までで選んでください' }, 400)
       }
@@ -50,35 +42,9 @@ export const reservationsRoute = new Hono<AuthEnv>()
           )).limit(1)
         if (existing) return c.json({ message: '同じ開始時刻に予約があります' }, 409)
 
-        const result = await getWebSchedule(tx, [date], menuId, staffId)
-        if (!result.days) return c.json({ message: result.error }, 404)
-
-        // 取得範囲は予約日の1日分。キャンセル済みの予約は取得時に除外している。
-        const candidates = result.days[0].candidates
-          .filter(candidate => candidate.starts.some(start => start.getTime() === startedAt.getTime()))
-          .map(candidate => ({
-            staffId: candidate.staffId,
-            workload: candidate.reservations.reduce(
-              (total, row) => total + row.endedAt.getTime() - row.startedAt.getTime(), 0,
-            ),
-          }))
-          .sort((a, b) => a.workload - b.workload || a.staffId - b.staffId)
-
-        const endedAt = new Date(startedAt.getTime() + result.menu.durationMinutes * 60_000)
-        for (const candidate of candidates) {
-          const [created] = await tx.insert(reservations).values({
-            customerId: customer.id,
-            staffId: candidate.staffId,
-            menuId,
-            startedAt,
-            endedAt,
-            price: result.menu.price,
-          })
-            // 排他制約で競合したらこの INSERT だけを見送り、次の候補を試す。
-            .onConflictDoNothing()
-            .returning()
-          if (created) return c.json(created, 201)
-        }
+        const result = await book(tx, customer.id, c.req.valid('json'), 'web')
+        if (result?.error) return c.json({ message: result.error }, 404)
+        if (result?.created) return c.json(result.created, 201)
         return c.json({ message: 'この時間は予約できません。別の時間を選んでください' }, 409)
       })
     },

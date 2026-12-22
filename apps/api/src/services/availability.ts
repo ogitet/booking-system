@@ -7,10 +7,12 @@ export function getAvailableWebStarts(input: {
   opensAt: Date
   closesAt: Date
   now: Date
+  channel?: 'web' | 'shop'
   durationMinutes: number
   reservations: { startedAt: Date; endedAt: Date }[]
 }): Date[] {
-  const earliestStart = input.now.getTime() + WEB_BOOKING_LEAD_MINUTES * MINUTE_MS
+  const leadMinutes = input.channel === 'shop' ? 0 : WEB_BOOKING_LEAD_MINUTES
+  const earliestStart = input.now.getTime() + leadMinutes * MINUTE_MS
   const duration = input.durationMinutes * MINUTE_MS
   const starts: Date[] = []
 

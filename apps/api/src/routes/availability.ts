@@ -17,20 +17,24 @@ const timeInTokyo = new Intl.DateTimeFormat('ja-JP', {
   minute: '2-digit',
 })
 
-export const availabilityRoute = new Hono().get('/', validate('query', querySchema), async (c) => {
-  const { startDate, menuId, staffId } = c.req.valid('query')
-  const dates = bookingDates(startDate)
-  if (!dates.length) return c.json({ message: '開始日は今日から30日先までで選んでください' }, 400)
+export function availabilityFor(channel: 'web' | 'shop') {
+  return new Hono().get('/', validate('query', querySchema), async (c) => {
+    const { startDate, menuId, staffId } = c.req.valid('query')
+    const dates = bookingDates(startDate)
+    if (!dates.length) return c.json({ message: '開始日は今日から30日先までで選んでください' }, 400)
 
-  const result = await getWebSchedule(db, dates, menuId, staffId)
-  if (!result.days) return c.json({ message: result.error }, 404)
+    const result = await getWebSchedule(db, dates, menuId, staffId, channel)
+    if (!result.days) return c.json({ message: result.error }, 404)
 
-  const days = result.days.map(({ date, candidates }) => {
-    const slots = new Set<string>()
-    for (const candidate of candidates) {
-      for (const start of candidate.starts) slots.add(timeInTokyo.format(start))
-    }
-    return { date, slots: [...slots].sort() }
+    const days = result.days.map(({ date, candidates }) => {
+      const slots = new Set<string>()
+      for (const candidate of candidates) {
+        for (const start of candidate.starts) slots.add(timeInTokyo.format(start))
+      }
+      return { date, slots: [...slots].sort() }
+    })
+    return c.json(days, 200)
   })
-  return c.json(days, 200)
-})
+}
+
+export const availabilityRoute = availabilityFor('web')

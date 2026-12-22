@@ -7,7 +7,7 @@ import { api, readErrorMessage } from '@/lib/api'
 const choice = 'flex items-center justify-between gap-4 rounded-xl border p-4 hover:bg-muted'
 const heading = 'font-heading text-2xl font-semibold'
 
-function useMenus() {
+export function useMenus() {
   return useQuery({
     queryKey: ['menus'],
     queryFn: async () => {
@@ -18,7 +18,7 @@ function useMenus() {
   })
 }
 
-function useStaffs() {
+export function useStaffs() {
   return useQuery({
     queryKey: ['staffs'],
     queryFn: async () => {
@@ -148,9 +148,19 @@ function Availability({ menuId, staffId }: { menuId: string; staffId?: string })
         {slots.data?.map(day => (
           <li key={day.date} className="py-3">
             <h2 className="font-medium">{day.date}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {day.slots.length ? day.slots.join('　') : '空きなし'}
-            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {!day.slots.length && <span className="text-muted-foreground">空きなし</span>}
+              {day.slots.map(time => {
+                const next = new URLSearchParams({ menuId, date: day.date, time, week: String(week) })
+                if (staffId) next.set('staffId', staffId)
+                return (
+                  <Link key={time} to={`/booking/confirm?${next}`}
+                    className="rounded-lg border px-3 py-2 hover:bg-muted">
+                    {time}
+                  </Link>
+                )
+              })}
+            </div>
           </li>
         ))}
       </ul>

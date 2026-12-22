@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { RequireStaff } from '@/components/require-staff'
+import { RequireRole } from '@/components/require-role'
 import { RootLayout } from '@/components/root-layout'
 import { AdminBusinessHoursPage } from '@/pages/admin/business-hours'
 import { AdminLayout } from '@/components/admin-layout'
@@ -8,6 +8,7 @@ import { AdminStaffDetailPage } from '@/pages/admin/staff-detail'
 import { AdminStaffsPage } from '@/pages/admin/staffs'
 import { ForgotPasswordPage } from '@/pages/forgot-password'
 import { BookingDatePage, BookingMenusPage, BookingStaffsPage } from '@/pages/booking'
+import { BookingConfirmPage, BookingCompletePage } from '@/pages/booking-confirm'
 import { HomePage } from '@/pages/home'
 import { LoginPage } from '@/pages/login'
 import { ResetPasswordPage } from '@/pages/reset-password'
@@ -23,13 +24,20 @@ export const router = createBrowserRouter([
       { path: '/booking/menus', element: <BookingMenusPage /> },
       { path: '/booking/staffs', element: <BookingStaffsPage /> },
       { path: '/booking/date', element: <BookingDatePage /> },
+      {
+        element: <RequireRole role="customer" />,
+        children: [
+          { path: '/booking/confirm', element: <BookingConfirmPage /> },
+          { path: '/booking/complete', element: <BookingCompletePage /> },
+        ],
+      },
       { path: '/sign-up', element: <SignUpPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
       {
         // スタッフだけが見られる画面
-        element: <RequireStaff />,
+        element: <RequireRole role="staff" />,
         children: [
           {
             path: '/admin',

@@ -1,10 +1,10 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { authClient } from '@/lib/auth-client'
 
-// スタッフだけが見られる画面（管理画面）を囲む。
-// これは「画面を見せない」ための仕組み。データを守っているのは API の requireAuth('staff') の方で、
+// 指定した権限で見られる画面を囲む。
+// これは「画面を見せない」ための仕組み。データを守っているのは API の requireAuth の方で、
 // 画面のチェックはブラウザの開発者ツールなどで回避できるため、これだけに頼ってはいけない
-export function RequireStaff() {
+export function RequireRole({ role }: { role: 'customer' | 'staff' }) {
   const { data: session, isPending } = authClient.useSession()
   const location = useLocation()
 
@@ -16,8 +16,8 @@ export function RequireStaff() {
     const redirect = encodeURIComponent(location.pathname + location.search)
     return <Navigate to={`/login?redirect=${redirect}`} replace />
   }
-  if (session.user.role !== 'staff') {
-    return <Navigate to="/" replace />
+  if (session.user.role !== role) {
+    return <Navigate to={role === 'customer' ? '/admin' : '/'} replace />
   }
   return <Outlet />
 }

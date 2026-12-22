@@ -47,6 +47,10 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="reservations" replace /> },
               { path: 'reservations', element: <ReservationsPage admin /> },
+              { path: 'booking/menus', element: <BookingMenusPage /> },
+              { path: 'booking/staffs', element: <BookingStaffsPage /> },
+              { path: 'booking/date', element: <BookingDatePage /> },
+              { path: 'booking/confirm', element: <BookingConfirmPage /> },
               { path: 'menus', element: <AdminMenusPage /> },
               { path: 'business-hours', element: <AdminBusinessHoursPage /> },
               { path: 'staffs', element: <AdminStaffsPage /> },

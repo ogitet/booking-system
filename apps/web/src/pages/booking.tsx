@@ -1,11 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useSearchParams, useMatch } from 'react-router'
 import { ChevronRight } from 'lucide-react'
 import { todayInTokyo } from '@booking/api/schemas/closure'
 import { api, readErrorMessage } from '@/lib/api'
 
 const choice = 'flex items-center justify-between gap-4 rounded-xl border p-4 hover:bg-muted'
 const heading = 'font-heading text-2xl font-semibold'
+
+export function useBookingPath() {
+  return useMatch('/admin/*') ? '/admin/booking' : '/booking'
+}
 
 export function useMenus() {
   return useQuery({
@@ -30,6 +34,7 @@ export function useStaffs() {
 }
 
 export function BookingMenusPage() {
+  const path = useBookingPath()
   const menus = useMenus()
   return (
     <section className="space-y-4">
@@ -38,7 +43,7 @@ export function BookingMenusPage() {
       {menus.error && <p role="alert">{menus.error.message}</p>}
       {menus.data?.length === 0 && <p>現在予約できるメニューはありません。</p>}
       {menus.data?.map(menu => (
-        <Link key={menu.id} to={`/booking/staffs?menuId=${menu.id}`} className={choice}>
+        <Link key={menu.id} to={`${path}/staffs?menuId=${menu.id}`} className={choice}>
           <span className="min-w-0 break-all font-medium">{menu.name}</span>
           <span className="flex shrink-0 items-center gap-2 text-sm">
             {menu.durationMinutes}分 · {menu.price.toLocaleString('ja-JP')}円
@@ -51,6 +56,7 @@ export function BookingMenusPage() {
 }
 
 export function BookingStaffsPage() {
+  const path = useBookingPath()
   const [params] = useSearchParams()
   const menus = useMenus()
   const staffs = useStaffs()
@@ -59,7 +65,7 @@ export function BookingStaffsPage() {
 
   return (
     <section className="space-y-4">
-      <Link to="/booking/menus" className="text-sm underline">メニューを選び直す</Link>
+      <Link to={`${path}/menus`} className="text-sm underline">メニューを選び直す</Link>
       <h1 className={heading}>スタッフを選択</h1>
       {error && <p role="alert">{error.message}</p>}
       {(menus.isPending || staffs.isPending) && <p>読み込んでいます…</p>}
@@ -70,12 +76,12 @@ export function BookingStaffsPage() {
           {staffs.data.length === 0 ? (
             <p>現在予約できるスタッフはいません。</p>
           ) : (
-            <Link to={`/booking/date?menuId=${menu.id}`} className={choice}>
+            <Link to={`${path}/date?menuId=${menu.id}`} className={choice}>
               指名なし <ChevronRight size={18} />
             </Link>
           )}
           {staffs.data.map(staff => (
-            <Link key={staff.id} to={`/booking/date?menuId=${menu.id}&staffId=${staff.id}`} className={choice}>
+            <Link key={staff.id} to={`${path}/date?menuId=${menu.id}&staffId=${staff.id}`} className={choice}>
               <span className="break-all">{staff.name}</span>
               <ChevronRight size={18} />
             </Link>
@@ -87,6 +93,7 @@ export function BookingStaffsPage() {
 }
 
 export function BookingDatePage() {
+  const path = useBookingPath()
   const [params] = useSearchParams()
   const menus = useMenus()
   const staffs = useStaffs()
@@ -97,7 +104,7 @@ export function BookingDatePage() {
 
   return (
     <section className="space-y-4">
-      <Link className="text-sm underline" to={menu ? `/booking/staffs?menuId=${menu.id}` : '/booking/menus'}>
+      <Link className="text-sm underline" to={menu ? `${path}/staffs?menuId=${menu.id}` : `${path}/menus`}>
         {menu ? 'スタッフを選び直す' : 'メニューを選び直す'}
       </Link>
       <h1 className={heading}>空き状況</h1>
@@ -116,6 +123,7 @@ export function BookingDatePage() {
 }
 
 function Availability({ menuId, staffId }: { menuId: string; staffId?: string }) {
+  const path = useBookingPath()
   const [params] = useSearchParams()
   const week = Math.max(0, ['0', '1', '2', '3', '4'].indexOf(params.get('week') ?? '0'))
   const start = new Date(todayInTokyo())
@@ -128,9 +136,10 @@ function Availability({ menuId, staffId }: { menuId: string; staffId?: string })
   }
   const query = { menuId, startDate, ...(staffId && { staffId }) }
   const slots = useQuery({
-    queryKey: ['availability', query],
+    queryKey: ['availability', path, query],
     queryFn: async () => {
-      const res = await api.availability.$get({ query })
+      const endpoint = path === '/booking' ? api.availability : api.admin.availability
+      const res = await endpoint.$get({ query })
       if (!res.ok) throw new Error(await readErrorMessage(res, '空き状況を読み込めませんでした'))
       return res.json()
     },
@@ -154,7 +163,7 @@ function Availability({ menuId, staffId }: { menuId: string; staffId?: string })
                 const next = new URLSearchParams({ menuId, date: day.date, time, week: String(week) })
                 if (staffId) next.set('staffId', staffId)
                 return (
-                  <Link key={time} to={`/booking/confirm?${next}`}
+                  <Link key={time} to={`${path}/confirm?${next}`}
                     className="rounded-lg border px-3 py-2 hover:bg-muted">
                     {time}
                   </Link>

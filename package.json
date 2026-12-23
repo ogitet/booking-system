@@ -12,5 +12,9 @@
   "volta": {
     "node": "26.13.1",
     "pnpm": "12.23.0"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.2",
+    "@neon/env": "^2.1.31"
   }
 }

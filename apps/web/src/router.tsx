@@ -1,11 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireRole } from '@/components/require-role'
 import { RootLayout } from '@/components/root-layout'
-import { AdminBusinessHoursPage } from '@/pages/admin/business-hours'
 import { AdminLayout } from '@/components/admin-layout'
-import { AdminMenusPage } from '@/pages/admin/menus'
-import { AdminStaffDetailPage } from '@/pages/admin/staff-detail'
-import { AdminStaffsPage } from '@/pages/admin/staffs'
 import { ForgotPasswordPage } from '@/pages/forgot-password'
 import { BookingDatePage, BookingMenusPage, BookingStaffsPage } from '@/pages/booking'
 import { BookingConfirmPage, BookingCompletePage } from '@/pages/booking-confirm'
@@ -51,10 +47,30 @@ export const router = createBrowserRouter([
               { path: 'booking/staffs', element: <BookingStaffsPage /> },
               { path: 'booking/date', element: <BookingDatePage /> },
               { path: 'booking/confirm', element: <BookingConfirmPage /> },
-              { path: 'menus', element: <AdminMenusPage /> },
-              { path: 'business-hours', element: <AdminBusinessHoursPage /> },
-              { path: 'staffs', element: <AdminStaffsPage /> },
-              { path: 'staffs/:id', element: <AdminStaffDetailPage /> },
+              {
+                path: 'menus',
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/menus')).AdminMenusPage,
+                }),
+              },
+              {
+                path: 'business-hours',
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/business-hours')).AdminBusinessHoursPage,
+                }),
+              },
+              {
+                path: 'staffs',
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/staffs')).AdminStaffsPage,
+                }),
+              },
+              {
+                path: 'staffs/:id',
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/staff-detail')).AdminStaffDetailPage,
+                }),
+              },
             ],
           },
         ],

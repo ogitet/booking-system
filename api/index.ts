@@ -1,4 +1,4 @@
-import { app } from '../apps/api/src/app'
+import { app } from '../apps/api/src/app.js'
 
 // Vercel の Node.js Function からローカルと同じ Hono アプリを呼ぶ。
 export default {

@@ -2,8 +2,8 @@
 // ログインしていなくても見られる（空き枠の確認まではログイン不要のため）
 import { asc, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { db } from '../db'
-import { menus } from '../schema'
+import { db } from '../db.js'
+import { menus } from '../schema.js'
 
 export const menusRoute = new Hono().get('/', async (c) => {
   const rows = await db

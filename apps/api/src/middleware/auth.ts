@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm'
 import { createMiddleware } from 'hono/factory'
-import { auth } from '../auth'
-import { db } from '../db'
-import { staffs } from '../schema'
+import { auth } from '../auth.js'
+import { db } from '../db.js'
+import { staffs } from '../schema.js'
 
 type Session = typeof auth.$Infer.Session
 

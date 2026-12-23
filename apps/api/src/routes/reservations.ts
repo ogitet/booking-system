@@ -1,12 +1,12 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { book, inputSchema } from '../services/book'
-import { db } from '../db'
-import { validate } from '../lib/validator'
-import { requireAuth, type AuthEnv } from '../middleware/auth'
-import { customers, reservations } from '../schema'
-import { cancelReservation, customerHistory, reservationParam } from '../services/reservation-list'
-import { bookingDates } from '../services/web-schedule'
+import { book, inputSchema } from '../services/book.js'
+import { db } from '../db.js'
+import { validate } from '../lib/validator.js'
+import { requireAuth, type AuthEnv } from '../middleware/auth.js'
+import { customers, reservations } from '../schema.js'
+import { cancelReservation, customerHistory, reservationParam } from '../services/reservation-list.js'
+import { bookingDates } from '../services/web-schedule.js'
 
 export const reservationsRoute = new Hono<AuthEnv>()
   .get('/', requireAuth('customer'), async (c) => {

@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import type { db } from '../db'
-import { reservations } from '../schema'
-import { getWebSchedule } from './web-schedule'
+import type { db } from '../db.js'
+import { reservations } from '../schema.js'
+import { getWebSchedule } from './web-schedule.js'
 
 const id = z.int().positive().max(2147483647)
 export const inputSchema = z.object({

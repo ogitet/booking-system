@@ -2,12 +2,12 @@
 import { asc, eq, gte } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { db } from '../../db'
-import { getPgErrorCode, PG_ERROR } from '../../lib/db-error'
-import { validate } from '../../lib/validator'
-import type { AuthEnv } from '../../middleware/auth'
-import { closures } from '../../schema'
-import { closureInputSchema, todayInTokyo } from '../../schemas/closure'
+import { db } from '../../db.js'
+import { getPgErrorCode, PG_ERROR } from '../../lib/db-error.js'
+import { validate } from '../../lib/validator.js'
+import type { AuthEnv } from '../../middleware/auth.js'
+import { closures } from '../../schema.js'
+import { closureInputSchema, todayInTokyo } from '../../schemas/closure.js'
 
 const idParamSchema = z.object({
   id: z.coerce.number({ error: 'ID が正しくありません' }).int().positive(),

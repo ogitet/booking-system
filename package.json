@@ -1,6 +1,7 @@
 {
   "name": "booking-system",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "test": "pnpm --filter @booking/api run test:booking",

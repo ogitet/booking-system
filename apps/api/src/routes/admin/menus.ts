@@ -2,11 +2,11 @@
 import { asc, desc, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { db } from '../../db'
-import { validate } from '../../lib/validator'
-import type { AuthEnv } from '../../middleware/auth'
-import { menus } from '../../schema'
-import { menuInputSchema, menuUpdateSchema } from '../../schemas/menu'
+import { db } from '../../db.js'
+import { validate } from '../../lib/validator.js'
+import type { AuthEnv } from '../../middleware/auth.js'
+import { menus } from '../../schema.js'
+import { menuInputSchema, menuUpdateSchema } from '../../schemas/menu.js'
 
 const idParamSchema = z.object({
   id: z.coerce.number({ error: 'ID が正しくありません' }).int().positive(),

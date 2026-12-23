@@ -1,13 +1,13 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { customers } from '../../schema'
-import { db } from '../../db'
-import { telSchema } from '../../schemas/customer'
-import { book, inputSchema } from '../../services/book'
-import { bookingDates } from '../../services/web-schedule'
-import { validate } from '../../lib/validator'
-import type { AuthEnv } from '../../middleware/auth'
-import { cancelReservation, reservationParam, shopReservations } from '../../services/reservation-list'
+import { customers } from '../../schema.js'
+import { db } from '../../db.js'
+import { telSchema } from '../../schemas/customer.js'
+import { book, inputSchema } from '../../services/book.js'
+import { bookingDates } from '../../services/web-schedule.js'
+import { validate } from '../../lib/validator.js'
+import type { AuthEnv } from '../../middleware/auth.js'
+import { cancelReservation, reservationParam, shopReservations } from '../../services/reservation-list.js'
 
 const guestInput = inputSchema.extend({
   name: z.string().trim().min(1).max(100),

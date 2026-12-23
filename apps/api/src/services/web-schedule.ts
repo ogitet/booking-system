@@ -1,8 +1,8 @@
 import { and, between, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { db } from '../db'
-import { businessHours, closures, menus, reservations, staffHolidays, staffs } from '../schema'
-import { todayInTokyo } from '../schemas/closure'
-import { getAvailableWebStarts } from './availability'
+import { db } from '../db.js'
+import { businessHours, closures, menus, reservations, staffHolidays, staffs } from '../schema.js'
+import { todayInTokyo } from '../schemas/closure.js'
+import { getAvailableWebStarts } from './availability.js'
 
 // 日付だけの加算は UTC で行い、営業時間と組み合わせるときに日本時間を指定する。
 function addDays(date: string, days: number) {

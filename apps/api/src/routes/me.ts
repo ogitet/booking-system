@@ -1,11 +1,11 @@
 // ログインしているユーザー自身の情報を扱う API（/api/me/...）
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { db } from '../db'
-import { validate } from '../lib/validator'
-import { requireAuth, type AuthEnv } from '../middleware/auth'
-import { customers } from '../schema'
-import { createCustomerSchema } from '../schemas/customer'
+import { db } from '../db.js'
+import { validate } from '../lib/validator.js'
+import { requireAuth, type AuthEnv } from '../middleware/auth.js'
+import { customers } from '../schema.js'
+import { createCustomerSchema } from '../schemas/customer.js'
 
 export const meRoute = new Hono<AuthEnv>()
   // 会員登録の2段階目：自分の customers（お客様の情報）を作る

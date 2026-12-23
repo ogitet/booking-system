@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { db } from '../db'
-import { validate } from '../lib/validator'
-import { bookingDates, getWebSchedule } from '../services/web-schedule'
+import { db } from '../db.js'
+import { validate } from '../lib/validator.js'
+import { bookingDates, getWebSchedule } from '../services/web-schedule.js'
 
 const id = z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(z.int().max(2147483647))
 const querySchema = z.object({

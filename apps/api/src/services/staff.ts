@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
-import { auth } from '../auth'
-import { db } from '../db'
-import { staffs, user } from '../schema'
+import { auth } from '../auth.js'
+import { db } from '../db.js'
+import { staffs, user } from '../schema.js'
 
 type CreateStaffInput = {
   name: string

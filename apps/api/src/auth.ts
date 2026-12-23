@@ -2,9 +2,9 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError } from 'better-auth/api'
 import { eq } from 'drizzle-orm'
-import { db } from './db'
-import { sendMail } from './lib/mail'
-import * as schema from './schema'
+import { db } from './db.js'
+import { sendMail } from './lib/mail.js'
+import * as schema from './schema.js'
 
 // スタッフの招待メールの URL を開いたあとに移る画面。
 // パスワード再設定と同じ仕組みを使い、?invited=1 で「招待」だと見分ける（Q47）

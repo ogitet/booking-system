@@ -12,10 +12,10 @@ import {
   timestamp,
   unique,
 } from 'drizzle-orm/pg-core'
-import { user } from './auth-schema'
+import { user } from './auth-schema.js'
 
 // Better Auth のテーブルもここから使えるようにする（drizzle-kit と Better Auth はこのファイルを読む）
-export * from './auth-schema'
+export * from './auth-schema.js'
 
 // すべてのテーブルに入れる作成日時と更新日時
 const timestamps = {

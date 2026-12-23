@@ -3,7 +3,7 @@
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 import { z } from 'zod'
-import { createStaff } from '../services/staff'
+import { createStaff } from '../services/staff.js'
 
 const inputSchema = z.object({
   name: z.string().trim().min(1, '名前を入力してください'),

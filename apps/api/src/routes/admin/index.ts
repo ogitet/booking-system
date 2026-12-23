@@ -1,13 +1,13 @@
 // 管理用の API（/api/admin/...）。ここに置いた API は、すべてスタッフ専用になる
 import { Hono } from 'hono'
-import { requireAuth, type AuthEnv } from '../../middleware/auth'
-import { adminBusinessHoursRoute } from './business-hours'
-import { adminClosuresRoute } from './closures'
-import { adminReservationsRoute } from './reservations'
-import { availabilityFor } from '../availability'
-import { adminMenusRoute } from './menus'
-import { adminStaffHolidaysRoute } from './staff-holidays'
-import { adminStaffsRoute } from './staffs'
+import { requireAuth, type AuthEnv } from '../../middleware/auth.js'
+import { adminBusinessHoursRoute } from './business-hours.js'
+import { adminClosuresRoute } from './closures.js'
+import { adminReservationsRoute } from './reservations.js'
+import { availabilityFor } from '../availability.js'
+import { adminMenusRoute } from './menus.js'
+import { adminStaffHolidaysRoute } from './staff-holidays.js'
+import { adminStaffsRoute } from './staffs.js'
 
 export const adminRoute = new Hono<AuthEnv>()
   // 入り口でまとめて権限をチェックする。この下の API に個別のチェックを書く必要はない

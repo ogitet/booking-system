@@ -1,13 +1,13 @@
 import { Hono } from 'hono'
 import { sql } from 'drizzle-orm'
-import { auth } from './auth'
-import { db } from './db'
-import { adminRoute } from './routes/admin'
-import { availabilityRoute } from './routes/availability'
-import { meRoute } from './routes/me'
-import { menusRoute } from './routes/menus'
-import { reservationsRoute } from './routes/reservations'
-import { staffsRoute } from './routes/staffs'
+import { auth } from './auth.js'
+import { db } from './db.js'
+import { adminRoute } from './routes/admin/index.js'
+import { availabilityRoute } from './routes/availability.js'
+import { meRoute } from './routes/me.js'
+import { menusRoute } from './routes/menus.js'
+import { reservationsRoute } from './routes/reservations.js'
+import { staffsRoute } from './routes/staffs.js'
 
 // すべての API を /api の下に置く（本番ではフロントエンドと同じドメインで動かすため）
 export const app = new Hono()

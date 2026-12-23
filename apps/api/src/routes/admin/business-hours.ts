@@ -1,11 +1,11 @@
 // 営業時間・定休日の管理（/api/admin/business-hours）。スタッフ専用（admin/index.ts で権限をチェックしている）
 import { asc, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { db } from '../../db'
-import { validate } from '../../lib/validator'
-import type { AuthEnv } from '../../middleware/auth'
-import { businessHours } from '../../schema'
-import { businessHoursInputSchema } from '../../schemas/business-hours'
+import { db } from '../../db.js'
+import { validate } from '../../lib/validator.js'
+import type { AuthEnv } from '../../middleware/auth.js'
+import { businessHours } from '../../schema.js'
+import { businessHoursInputSchema } from '../../schemas/business-hours.js'
 
 // 1週間分（日曜〜土曜の7件）を返す。まだ行がない曜日は定休日として埋める（シードがなくても動くように。Q42）
 async function getWeek() {

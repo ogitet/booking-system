@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, gte, isNull, lt, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { db } from '../db'
-import { customers, menus, reservations, staffs } from '../schema'
+import { db } from '../db.js'
+import { customers, menus, reservations, staffs } from '../schema.js'
 
 export const reservationParam = z.object({ id: z.coerce.number().int().positive().max(2147483647) })
 
